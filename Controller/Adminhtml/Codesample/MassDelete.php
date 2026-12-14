@@ -3,55 +3,52 @@ declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Controller\Adminhtml\Codesample;
 
-use Magento\Framework\Controller\ResultFactory;
-use Magento\Backend\App\Action\Context;
-use Magento\Ui\Component\MassAction\Filter;
+use Magelearn\CodeSample\Controller\Adminhtml\Codesample as BaseController;
+use Magelearn\CodeSample\Model\ResourceModel\Codesample as CodesampleResource;
 use Magelearn\CodeSample\Model\ResourceModel\Codesample\CollectionFactory;
+use Magento\Backend\App\Action\Context;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Controller\ResultFactory;
+use Magento\Framework\Registry;
+use Magento\Ui\Component\MassAction\Filter;
 
-/**
- * Class MassDelete
- * @package Magelearn\CodeSample\Controller\Adminhtml\Codesample
- */
- 
-class MassDelete extends \Magento\Backend\App\Action
+class MassDelete extends BaseController implements HttpPostActionInterface
 {
-	/**
-     * @var Filter
-     */
-    protected $filter;
-    /**
-     * @var CollectionFactory
-     */
-    protected $collectionFactory;
+    public const ADMIN_RESOURCE = 'Magelearn_CodeSample::Codesample_delete';
 
-    /**
-     * @param Context $context
-     * @param Filter $filter
-     * @param CollectionFactory $collectionFactory
-     */
-    public function __construct(Context $context, Filter $filter, CollectionFactory $collectionFactory)
-    {
-        $this->filter = $filter;
-        $this->collectionFactory = $collectionFactory;
-        parent::__construct($context);
+    public function __construct(
+        Context $context,
+        Registry $coreRegistry,
+        private readonly Filter $filter,
+        private readonly CollectionFactory $collectionFactory,
+        private readonly CodesampleResource $codesampleResource
+    ) {
+        parent::__construct($context, $coreRegistry);
     }
-    /**
-     * Execute action
-     *
-     * @return \Magento\Backend\Model\View\Result\Redirect
-     * @throws \Magento\Framework\Exception\LocalizedException|\Exception
-     */
-    public function execute()
-    {
-        $collection = $this->filter->getCollection($this->collectionFactory->create());
-        $collectionSize = $collection->getSize();
 
-        foreach ($collection as $page) {
-            $page->delete();
+    public function execute(): ResultInterface
+    {
+        $collection = $this->filter->getCollection(
+            $this->collectionFactory->create()
+        );
+
+        $deletedCount = 0;
+
+        foreach ($collection as $model) {
+            $this->codesampleResource->delete($model);
+            $deletedCount++;
         }
-        $this->messageManager->addSuccess(__('A total of %1 record(s) have been deleted.', $collectionSize));
-        /** @var \Magento\Backend\Model\View\Result\Redirect $resultRedirect */
-        $resultRedirect = $this->resultFactory->create(ResultFactory::TYPE_REDIRECT);
-        return $resultRedirect->setPath('*/*/');
+
+        $this->messageManager->addSuccessMessage(
+            __(
+                'A total of %1 record(s) have been deleted.',
+                $deletedCount
+            )
+        );
+
+        return $this->resultFactory->create(
+            ResultFactory::TYPE_REDIRECT
+        )->setPath('*/*/');
     }
 }

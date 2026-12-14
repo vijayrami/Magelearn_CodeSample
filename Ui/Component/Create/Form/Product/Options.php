@@ -1,77 +1,38 @@
 <?php
+declare(strict_types=1);
+
 namespace Magelearn\CodeSample\Ui\Component\Create\Form\Product;
 
-use Magento\Framework\Data\OptionSourceInterface;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
-use Magento\Framework\App\RequestInterface;
+use Magento\Framework\Data\OptionSourceInterface;
 
-/**
- * Class Options
- *
- * @package Magelearn\CodeSample\Ui\Component\Create\Form\Product
- */
 class Options implements OptionSourceInterface
 {
+    private ?array $productsArray = null;
 
-    /**
-     * @var ProductCollectionFactory
-     */
-    protected $productCollectionFactory;
-
-    /**
-     * @var RequestInterface
-     */
-    protected $request;
-
-    /**
-     * @var array
-     */
-    protected $productsArray;
-
-    /**
-     * @param ProductCollectionFactory $productCollectionFactory
-     * @param RequestInterface $request
-     */
     public function __construct(
-
-        ProductCollectionFactory $productCollectionFactory,
-        RequestInterface $request
+        private readonly ProductCollectionFactory $productCollectionFactory
     ) {
-        $this->productCollectionFactory = $productCollectionFactory;
-        $this->request = $request;
     }
 
-    /**
-     * @return array|null
-     */
-    public function toOptionArray()
+    public function toOptionArray(): array
     {
-        return $this->getProductArray();
-    }
-
-    /**
-     * @return array|null
-     */
-    protected function getProductArray() {
-        if ($this->productsArray === null) {
-            $productCollection = $this->productCollectionFactory->create();
-			$productCollection->addAttributeToSelect('*');
-			//$productCollection->setPageSize(10);
-			/* setPageSize if you are facing problem when loading admin grid page */
-
-            foreach($productCollection as $product) {
-            	$productId = $product->getEntityId();
-                if (!isset($productById[$productId])) {
-                    $productById[$productId] = [
-                        'value' => $productId
-                    ];
-                }
-                $productById[$productId]['label'] = $product->getSku();
-				
-            }
-
-			$this->productsArray = $productById;
+        if ($this->productsArray !== null) {
+            return $this->productsArray;
         }
-			return $this->productsArray;
+
+        $productCollection = $this->productCollectionFactory->create();
+        $productCollection->addAttributeToSelect('sku');
+
+        $this->productsArray = [];
+
+        foreach ($productCollection as $product) {
+            $this->productsArray[] = [
+                'value' => (int) $product->getId(),
+                'label' => (string) $product->getSku(),
+            ];
+        }
+
+        return $this->productsArray;
     }
 }

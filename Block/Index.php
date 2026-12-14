@@ -1,132 +1,129 @@
 <?php
+/**
+ * Copyright © All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Block;
 
-use Magento\Framework\View\Element\Template;
+use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
 use Magento\Framework\App\Config\ScopeConfigInterface;
-use Magelearn\CodeSample\Model\CodesampleFactory as DataFactory;
-use Magento\Framework\Serialize\Serializer\Json as Serializer;
+use Magento\Framework\Serialize\Serializer\Json;
+use Magento\Framework\View\Element\Template;
+use Magelearn\CodeSample\Model\CodesampleFactory;
 
-/**
- * Class Index
- *
- * @package Magelearn\CodeSample\Block
- */
 class Index extends Template
 {
-    /**
-     * @var array|\Magento\Checkout\Block\Checkout\LayoutProcessorInterface[]
-     */
-    protected $_layoutProcessors;
+    protected $jsLayout = [];
 
-    /**
-     * @var ScopeConfigInterface
-     */
-    protected $_scopeConfig;
-
-    /**
-     * @var DataFactory
-     */
-    protected $_dataFactory;
-
-    /**
-     * @var Serializer
-     */
-    protected $_serializer;
-	
-	protected $_productRepository;
-
-    /**
-     * Index constructor.
-     *
-     * @param ScopeConfigInterface $_scopeConfig
-     * @param Template\Context     $context
-     * @param DataFactory          $_dataFactory
-     * @param Serializer           $_serializer
-     * @param array                $_layoutProcessors
-     * @param array                $data
-     */
     public function __construct(
-        ScopeConfigInterface $_scopeConfig,
         Template\Context $context,
-        DataFactory $_dataFactory,
-        Serializer $_serializer,
-        \Magento\Catalog\Model\ProductRepository $productRepository,
-        array $_layoutProcessors = [],
+        private readonly ScopeConfigInterface $scopeConfig,
+        private readonly CodesampleFactory $dataFactory,
+        private readonly Json $serializer,
+        private readonly ProductCollectionFactory $productCollectionFactory,
         array $data = []
     ) {
         parent::__construct($context, $data);
-        $this->_scopeConfig = $_scopeConfig;
-        $this->_dataFactory = $_dataFactory;
-        $this->_serializer = $_serializer;
-		$this->_productRepository = $productRepository;
-        $this->jsLayout = isset($data['jsLayout'])
-        && is_array(
-            $data['jsLayout']
-        ) ? $data['jsLayout'] : [];
-        $this->_layoutProcessors = $_layoutProcessors;
-    }
 
-
-    /**
-     * @return mixed
-     */
-    private function _getCollection()
-    {
-    	$codesampledata = $this->_dataFactory->create();
-        $codesample_collection = $codesampledata->getCollection();
-        return $codesample_collection;
+        $this->jsLayout = isset($data['jsLayout']) && is_array($data['jsLayout'])
+            ? $data['jsLayout']
+            : [];
     }
 
     /**
-     * @return string
+     * Prepare the Knockout component configuration.
      */
-    public function getJsLayout()
+    public function getJsLayout(): string
     {
-        foreach ($this->_layoutProcessors as $processor) {
-            $this->jsLayout = $processor->process($this->jsLayout);
-        }
-        return \Zend_Json::encode($this->jsLayout);
-    }
+        $componentData = $this->jsLayout['components']['challenge'] ?? [];
 
-    /**
-     * @return mixed
-     */
-    public function getNotice()
-    {
-        return $this->_serializer->serialize($this->_scopeConfig->getValue(
+        $componentData['items'] = $this->getProductData();
+        $componentData['notice'] = $this->scopeConfig->getValue(
             'codesample/general/notice_text'
-        ));
+        );
+
+        $this->jsLayout['components']['challenge'] = $componentData;
+
+        return $this->serializer->serialize($this->jsLayout);
     }
 
     /**
-     * @return bool|false|string
+     * Prepare CodeSample records with their associated product SKUs.
      */
-    public function getProductCollectionJsonData()
+    private function getProductData(): array
     {
-        $_productCollection = $this->_getCollection();
-        $i = 0;
-        $productDataArray = array();
-        foreach ($_productCollection as $product) {
-        	$product_skus = '';
-        	if(isset($product['product_ids']) && $product['product_ids'] != '') {
-        		$product_ids = $product_sku = [];
-        		$product_ids = explode(",", $product['product_ids']);
-				
-				foreach ($product_ids as $product_id) {
-					$productdata = $this->_productRepository->getById($product_id);
-					$product_sku[] = $productdata->getSku();
-				}
-				$product_skus = trim(implode(",", $product_sku),",");
-        	}
-            $productDataArray[$i] = array(
-                'entity_id'       => $product['entity_id'],
-                'product_ids'     => $product_skus,
-                'additional_text' => $product['additional_text']
-            );
-            $i++;
+        $codesampleCollection = $this->dataFactory->create()->getCollection();
+
+        $records = $codesampleCollection->getItems();
+
+        if ($records === []) {
+            return [];
         }
-		
-        return $this->_serializer->serialize($productDataArray);
+
+        $productIds = [];
+
+        foreach ($records as $record) {
+            $ids = $this->extractProductIds(
+                (string) $record->getData('product_ids')
+            );
+
+            $productIds = array_merge($productIds, $ids);
+        }
+
+        $productIds = array_values(array_unique($productIds));
+
+        $skuById = [];
+
+        if ($productIds !== []) {
+            $productCollection = $this->productCollectionFactory->create();
+            $productCollection->addIdFilter($productIds);
+            $productCollection->addAttributeToSelect('sku');
+
+            foreach ($productCollection as $product) {
+                $skuById[(int) $product->getId()] = (string) $product->getSku();
+            }
+        }
+
+        $productData = [];
+
+        foreach ($records as $record) {
+            $recordProductIds = $this->extractProductIds(
+                (string) $record->getData('product_ids')
+            );
+
+            $skus = [];
+
+            foreach ($recordProductIds as $productId) {
+                if (isset($skuById[$productId])) {
+                    $skus[] = $skuById[$productId];
+                }
+            }
+
+            $productData[] = [
+                'entity_id' => (int) $record->getData('entity_id'),
+                'product_ids' => implode(',', $skus),
+                'additional_text' => (string) $record->getData('additional_text')
+            ];
+        }
+
+        return $productData;
+    }
+
+    /**
+     * Extract unique positive product IDs.
+     */
+    private function extractProductIds(string $productIds): array
+    {
+        return array_values(
+            array_unique(
+                array_filter(
+                    array_map('intval', explode(',', $productIds)),
+                    static fn (int $id): bool => $id > 0
+                )
+            )
+        );
     }
 }

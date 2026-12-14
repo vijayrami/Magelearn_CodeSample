@@ -1,47 +1,81 @@
 <?php
-/**
- * Copyright ©  All rights reserved.
- * See COPYING.txt for license details.
- */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Controller\Adminhtml\Codesample;
 
-class Delete extends \Magelearn\CodeSample\Controller\Adminhtml\Codesample
-{
+use Magelearn\CodeSample\Controller\Adminhtml\Codesample as BaseController;
+use Magelearn\CodeSample\Model\CodesampleFactory;
+use Magelearn\CodeSample\Model\ResourceModel\Codesample as CodesampleResource;
+use Magento\Backend\App\Action\Context;
+use Magento\Framework\App\Action\HttpPostActionInterface;
+use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Registry;
 
-    /**
-     * Delete action
-     *
-     * @return \Magento\Framework\Controller\ResultInterface
-     */
-    public function execute()
+class Delete extends BaseController implements HttpPostActionInterface
+{
+    public const ADMIN_RESOURCE = 'Magelearn_CodeSample::Codesample_delete';
+
+    public function __construct(
+        Context $context,
+        Registry $coreRegistry,
+        private readonly CodesampleFactory $codesampleFactory,
+        private readonly CodesampleResource $codesampleResource
+    ) {
+        parent::__construct($context, $coreRegistry);
+    }
+
+    public function execute(): ResultInterface
     {
-        /** @var \Magento\Backend\Model\View\Result\Redirect $resultRedirect */
         $resultRedirect = $this->resultRedirectFactory->create();
-        // check if we know what should be deleted
-        $id = $this->getRequest()->getParam('entity_id');
-        if ($id) {
-            try {
-                // init model and delete
-                $model = $this->_objectManager->create(\Magelearn\CodeSample\Model\Codesample::class);
-                $model->load($id);
-                $model->delete();
-                // display success message
-                $this->messageManager->addSuccessMessage(__('You deleted the Codesample.'));
-                // go to grid
-                return $resultRedirect->setPath('*/*/');
-            } catch (\Exception $e) {
-                // display error message
-                $this->messageManager->addErrorMessage($e->getMessage());
-                // go back to edit form
-                return $resultRedirect->setPath('*/*/edit', ['entity_id' => $id]);
-            }
+
+        if (!$this->getRequest()->isPost()) {
+            $this->messageManager->addErrorMessage(
+                __('Invalid request. Please try again.')
+            );
+
+            return $resultRedirect->setPath('*/*/');
         }
-        // display error message
-        $this->messageManager->addErrorMessage(__('We can\'t find a Codesample to delete.'));
-        // go to grid
-        return $resultRedirect->setPath('*/*/');
+
+        $id = (int) $this->getRequest()->getParam('entity_id');
+
+        if (!$id) {
+            $this->messageManager->addErrorMessage(
+                __("We can't find a Codesample to delete.")
+            );
+
+            return $resultRedirect->setPath('*/*/');
+        }
+
+        $model = $this->codesampleFactory->create();
+
+        try {
+            $this->codesampleResource->load($model, $id);
+
+            if (!$model->getId()) {
+                $this->messageManager->addErrorMessage(
+                    __('This Codesample no longer exists.')
+                );
+
+                return $resultRedirect->setPath('*/*/');
+            }
+
+            $this->codesampleResource->delete($model);
+
+            $this->messageManager->addSuccessMessage(
+                __('You deleted the Codesample.')
+            );
+
+            return $resultRedirect->setPath('*/*/');
+        } catch (\Exception $exception) {
+            $this->messageManager->addExceptionMessage(
+                $exception,
+                __('Something went wrong while deleting the Codesample.')
+            );
+
+            return $resultRedirect->setPath(
+                '*/*/edit',
+                ['entity_id' => $id]
+            );
+        }
     }
 }
-

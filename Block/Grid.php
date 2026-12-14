@@ -1,61 +1,96 @@
 <?php
+/**
+ * Copyright © All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+declare(strict_types=1);
+
 namespace Magelearn\CodeSample\Block;
 
-class Grid extends \Magento\Framework\View\Element\Template
+use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
+use Magento\Framework\View\Element\Template;
+use Magelearn\CodeSample\Model\CodesampleFactory;
+
+class Grid extends Template
 {
-     protected $_gridFactory;
-	 protected $_productFactory;
-	 
-     public function __construct(
-        \Magento\Framework\View\Element\Template\Context $context,
-        \Magelearn\CodeSample\Model\CodesampleFactory $gridFactory,
-        \Magento\Catalog\Model\ProductFactory $_productFactory,
+    private const PAGER_NAME = 'magelearn.grid.record.pager';
+
+    public function __construct(
+        Template\Context $context,
+        private readonly CodesampleFactory $gridFactory,
+        private readonly ProductCollectionFactory $productCollectionFactory,
         array $data = []
-     ) {
-        $this->_gridFactory = $gridFactory;
-		$this->_productFactory = $_productFactory;
+    ) {
         parent::__construct($context, $data);
-        //get collection of data 
-        $collection = $this->_gridFactory->create()->getCollection();
+
+        $collection = $this->gridFactory->create()->getCollection();
         $this->setCollection($collection);
+
         $this->pageConfig->getTitle()->set(__('My Grid List'));
     }
- 
-    protected function _prepareLayout()
+
+    protected function _prepareLayout(): self
     {
         parent::_prepareLayout();
-        if ($this->getCollection()) {
-            // create pager block for collection 
+
+        $collection = $this->getCollection();
+
+        if ($collection !== null) {
             $pager = $this->getLayout()->createBlock(
-                'Magento\Theme\Block\Html\Pager',
-                'magelearn.grid.record.pager'
-            )->setCollection(
-                $this->getCollection() // assign collection to pager
+                \Magento\Theme\Block\Html\Pager::class,
+                self::PAGER_NAME
             );
-            $this->setChild('pager', $pager);// set pager block in layout
+
+            $pager->setCollection($collection);
+            $this->setChild('pager', $pager);
         }
+
         return $this;
     }
- 
-    /**
-     * @return string
-     */
-    // method for get pager html
-    public function getPagerHtml()
+
+    public function getPagerHtml(): string
     {
         return $this->getChildHtml('pager');
     }
-	
-	public function getProductSkus($productids)
+
+    /**
+     * Return product SKUs for the supplied comma-separated product IDs.
+     */
+    public function getProductSkus(string $productIds): string
     {
-    	$product_ids = $product_sku = [];
-    	$product_ids = explode(",", $productids);
-		
-		foreach ($product_ids as $product_id) {
-			$productdata = $this->_productFactory->create()->load($product_id);
-			$product_sku[] = $productdata->getSku();
-		}
-		return trim(implode(",", $product_sku),",");
-    }   
+        $ids = array_values(
+            array_unique(
+                array_filter(
+                    array_map('intval', explode(',', $productIds)),
+                    static fn (int $id): bool => $id > 0
+                )
+            )
+        );
+
+        if ($ids === []) {
+            return '';
+        }
+
+        $productCollection = $this->productCollectionFactory->create();
+        $productCollection->addIdFilter($ids);
+        $productCollection->addAttributeToSelect('sku');
+
+        $skuById = [];
+
+        foreach ($productCollection as $product) {
+            $skuById[(int) $product->getId()] = (string) $product->getSku();
+        }
+
+        // Preserve the original product ID order.
+        $skus = [];
+
+        foreach ($ids as $id) {
+            if (isset($skuById[$id])) {
+                $skus[] = $skuById[$id];
+            }
+        }
+
+        return implode(',', $skus);
+    }
 }
-?>

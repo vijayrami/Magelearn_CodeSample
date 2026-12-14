@@ -1,42 +1,28 @@
 <?php
-/**
- * Copyright ©  All rights reserved.
- * See COPYING.txt for license details.
- */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Controller\Adminhtml;
 
-abstract class Codesample extends \Magento\Backend\App\Action
+use Magento\Backend\App\Action;
+use Magento\Backend\App\Action\Context;
+use Magento\Backend\Model\View\Result\Page;
+use Magento\Framework\Registry;
+
+abstract class Codesample extends Action
 {
+    private const MENU_ID = 'Magelearn::top_level';
 
-    const ADMIN_RESOURCE = 'Magelearn_CodeSample::top_level';
-    protected $_coreRegistry;
-
-    /**
-     * @param \Magento\Backend\App\Action\Context $context
-     * @param \Magento\Framework\Registry $coreRegistry
-     */
     public function __construct(
-        \Magento\Backend\App\Action\Context $context,
-        \Magento\Framework\Registry $coreRegistry
+        Context $context,
+        protected readonly Registry $coreRegistry
     ) {
-        $this->_coreRegistry = $coreRegistry;
         parent::__construct($context);
     }
 
-    /**
-     * Init page
-     *
-     * @param \Magento\Backend\Model\View\Result\Page $resultPage
-     * @return \Magento\Backend\Model\View\Result\Page
-     */
-    public function initPage($resultPage)
+    protected function initPage(Page $resultPage): Page
     {
-        $resultPage->setActiveMenu(self::ADMIN_RESOURCE)
+        return $resultPage->setActiveMenu(self::MENU_ID)
             ->addBreadcrumb(__('Magelearn'), __('Magelearn'))
             ->addBreadcrumb(__('Codesample'), __('Codesample'));
-        return $resultPage;
     }
 }
-

@@ -1,92 +1,89 @@
 <?php
 /**
- * Copyright ©  All rights reserved.
+ * Copyright © All rights reserved.
  * See COPYING.txt for license details.
  */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Model\Data;
 
+use Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface;
 use Magelearn\CodeSample\Api\Data\CodesampleInterface;
+use Magento\Framework\Api\AbstractExtensibleObject;
 
-class Codesample extends \Magento\Framework\Api\AbstractExtensibleObject implements CodesampleInterface
+/**
+ * Codesample data object.
+ */
+class Codesample extends AbstractExtensibleObject implements CodesampleInterface
 {
-
     /**
-     * Get entity_id
-     * @return string|null
+     * Get entity ID.
      */
-    public function getEntityId()
+    public function getEntityId(): ?int
     {
-        return $this->_get(self::ENTITY_ID);
+        $entityId = $this->_get(self::ENTITY_ID);
+
+        return $entityId !== null ? (int) $entityId : null;
     }
 
     /**
-     * Set entity_id
-     * @param string $entiryId
-     * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
+     * Set entity ID.
      */
-    public function setEntityId($entiryId)
+    public function setEntityId(int $entityId): CodesampleInterface
     {
-        return $this->setData(self::ENTITY_ID, $entiryId);
+        return $this->setData(self::ENTITY_ID, $entityId);
     }
 
     /**
-     * Retrieve existing extension attributes object or create a new one.
-     * @return \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface|null
+     * Get extension attributes.
      */
-    public function getExtensionAttributes()
+    public function getExtensionAttributes(): ?CodesampleExtensionInterface
     {
         return $this->_getExtensionAttributes();
     }
 
     /**
-     * Set an extension attributes object.
-     * @param \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface $extensionAttributes
-     * @return $this
+     * Set extension attributes.
      */
     public function setExtensionAttributes(
-        \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface $extensionAttributes
-    ) {
+        CodesampleExtensionInterface $extensionAttributes
+    ): CodesampleInterface {
         return $this->_setExtensionAttributes($extensionAttributes);
     }
 
     /**
-     * Get product_ids
-     * @return string|null
+     * Get product IDs.
      */
-    public function getProductIds()
+    public function getProductIds(): ?string
     {
-        return $this->_get(self::PRODUCT_IDS);
+        $productIds = $this->_get(self::PRODUCT_IDS);
+
+        return $productIds !== null ? (string) $productIds : null;
     }
 
     /**
-     * Set product_ids
-     * @param string $productIds
-     * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
+     * Set product IDs.
      */
-    public function setProductIds($productIds)
+    public function setProductIds(?string $productIds): CodesampleInterface
     {
         return $this->setData(self::PRODUCT_IDS, $productIds);
     }
 
     /**
-     * Get additional_text
-     * @return string|null
+     * Get additional text.
      */
-    public function getAdditionalText()
+    public function getAdditionalText(): ?string
     {
-        return $this->_get(self::ADDITIONAL_TEXT);
+        $additionalText = $this->_get(self::ADDITIONAL_TEXT);
+
+        return $additionalText !== null ? (string) $additionalText : null;
     }
 
     /**
-     * Set additional_text
-     * @param string $additionalText
-     * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
+     * Set additional text.
      */
-    public function setAdditionalText($additionalText)
+    public function setAdditionalText(?string $additionalText): CodesampleInterface
     {
         return $this->setData(self::ADDITIONAL_TEXT, $additionalText);
     }
 }
-

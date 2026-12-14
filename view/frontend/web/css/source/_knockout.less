@@ -1,0 +1,128 @@
+//
+// Magelearn CodeSample - Knockout Frontend Section
+//
+
+#knockout-template {
+    margin: 25px 0;
+    width: 100%;
+
+    .notice {
+        margin: 20px 0;
+        padding: 12px 15px;
+        background: #fff3d6;
+        border: 1px solid #f5dfad;
+        color: #705b2c;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    h3 {
+        margin: 20px 0 12px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #303030;
+    }
+
+    .text-table {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+        background: #fff;
+        font-size: 13px;
+
+        caption {
+            padding: 10px 0;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e5e5;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        tbody tr {
+            cursor: pointer;
+
+            &:nth-child(even) {
+                background: #fafafa;
+            }
+
+            &:hover {
+                background: #f0f5fa;
+            }
+        }
+
+        .col.button {
+            white-space: nowrap;
+        }
+
+        button {
+            min-height: 30px;
+            padding: 5px 10px;
+            border: 1px solid #e65b24;
+            border-radius: 2px;
+            background: #f26322;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+
+            &:hover {
+                background: #d94f16;
+            }
+        }
+    }
+
+    ul {
+        margin: 10px 0 20px;
+        padding: 0;
+        list-style: none;
+
+        .unordered-text {
+            margin: 8px 0;
+            padding: 8px 10px;
+            background: #f26322;
+            color: #fff;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+
+            &:hover {
+                background: #d94f16;
+            }
+        }
+    }
+
+    .additional-text {
+        margin: 15px 0;
+
+        p {
+            min-height: 35px;
+            margin: 0;
+            padding: 10px;
+            background: #f8f8f8;
+            border: 1px solid #e5e5e5;
+        }
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    #knockout-template {
+        .text-table {
+            min-width: 550px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    }
+}

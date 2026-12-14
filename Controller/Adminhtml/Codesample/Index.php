@@ -1,41 +1,34 @@
 <?php
-/**
- * Copyright ©  All rights reserved.
- * See COPYING.txt for license details.
- */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Controller\Adminhtml\Codesample;
 
-class Index extends \Magento\Backend\App\Action
+use Magelearn\CodeSample\Controller\Adminhtml\Codesample as BaseController;
+use Magento\Backend\App\Action\Context;
+use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Registry;
+use Magento\Framework\View\Result\PageFactory;
+
+class Index extends BaseController
 {
-
-    protected $resultPageFactory;
-
-    /**
-     * Constructor
-     *
-     * @param \Magento\Backend\App\Action\Context $context
-     * @param \Magento\Framework\View\Result\PageFactory $resultPageFactory
-     */
     public function __construct(
-        \Magento\Backend\App\Action\Context $context,
-        \Magento\Framework\View\Result\PageFactory $resultPageFactory
+        Context $context,
+        Registry $coreRegistry,
+        private readonly PageFactory $resultPageFactory
     ) {
-        $this->resultPageFactory = $resultPageFactory;
-        parent::__construct($context);
+        parent::__construct($context, $coreRegistry);
     }
 
-    /**
-     * Index action
-     *
-     * @return \Magento\Framework\Controller\ResultInterface
-     */
-    public function execute()
+    public function execute(): ResultInterface
     {
         $resultPage = $this->resultPageFactory->create();
-            $resultPage->getConfig()->getTitle()->prepend(__("Codesample"));
-            return $resultPage;
+
+        $this->initPage($resultPage);
+
+        $resultPage->getConfig()->getTitle()->prepend(
+            __('Codesamples')
+        );
+
+        return $resultPage;
     }
 }
-

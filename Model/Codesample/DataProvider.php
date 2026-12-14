@@ -1,75 +1,59 @@
 <?php
-/**
- * Copyright ©  All rights reserved.
- * See COPYING.txt for license details.
- */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Model\Codesample;
 
 use Magelearn\CodeSample\Model\ResourceModel\Codesample\CollectionFactory;
 use Magento\Framework\App\Request\DataPersistorInterface;
+use Magento\Ui\DataProvider\AbstractDataProvider;
 
-class DataProvider extends \Magento\Ui\DataProvider\AbstractDataProvider
+class DataProvider extends AbstractDataProvider
 {
+    private ?array $loadedData = null;
 
-    protected $loadedData;
-    protected $dataPersistor;
-
-    protected $collection;
-
-
-    /**
-     * Constructor
-     *
-     * @param string $name
-     * @param string $primaryFieldName
-     * @param string $requestFieldName
-     * @param CollectionFactory $collectionFactory
-     * @param DataPersistorInterface $dataPersistor
-     * @param array $meta
-     * @param array $data
-     */
     public function __construct(
-        $name,
-        $primaryFieldName,
-        $requestFieldName,
+        string $name,
+        string $primaryFieldName,
+        string $requestFieldName,
         CollectionFactory $collectionFactory,
-        DataPersistorInterface $dataPersistor,
+        private readonly DataPersistorInterface $dataPersistor,
         array $meta = [],
         array $data = []
     ) {
         $this->collection = $collectionFactory->create();
-        $this->dataPersistor = $dataPersistor;
         parent::__construct($name, $primaryFieldName, $requestFieldName, $meta, $data);
     }
 
-    /**
-     * Get data
-     *
-     * @return array
-     */
-    public function getData()
+    public function getData(): array
     {
-        if (isset($this->loadedData)) {
+        if ($this->loadedData !== null) {
             return $this->loadedData;
         }
-        $items = $this->collection->getItems();
-        foreach ($items as $model) {
-            $this->loadedData[$model->getId()] = $model->getData();
-			$this->loadedData[$model->getId()]['product_ids'] = explode(",", $model->getData('product_ids'));
+
+        $this->loadedData = [];
+
+        foreach ($this->collection->getItems() as $model) {
+            $data = $model->getData();
+            $productIds = (string) ($data['product_ids'] ?? '');
+
+            $data['product_ids'] = $productIds !== ''
+                ? explode(',', $productIds)
+                : [];
+
+            $this->loadedData[$model->getId()] = $data;
         }
-		
-        $data = $this->dataPersistor->get('magelearn_codesample');
-        
-        if (!empty($data)) {
+
+        $persistedData = $this->dataPersistor->get('magelearn_codesample');
+
+        if (!empty($persistedData)) {
             $model = $this->collection->getNewEmptyItem();
-            $model->setData($data);
-            $this->loadedData[$model->getId()] = $model->getData();
+            $model->setData($persistedData);
+
+            $this->loadedData[$model->getId() ?: 0] = $model->getData();
+
             $this->dataPersistor->clear('magelearn_codesample');
         }
-        
+
         return $this->loadedData;
     }
 }
-

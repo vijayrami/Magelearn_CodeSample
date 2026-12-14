@@ -6,7 +6,6 @@
             "additional_text": true
         },
         "index": {
-            "MAGELEARN_CODESAMPLE_PRODUCT_IDS": true,
             "MAGELEARN_CODESAMPLE_ADDITIONAL_TEXT": true
         },
         "constraint": {

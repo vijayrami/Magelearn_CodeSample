@@ -1,70 +1,82 @@
 <?php
 /**
- * Copyright ©  All rights reserved.
+ * Copyright © All rights reserved.
  * See COPYING.txt for license details.
  */
 declare(strict_types=1);
 
 namespace Magelearn\CodeSample\Api\Data;
 
-interface CodesampleInterface extends \Magento\Framework\Api\ExtensibleDataInterface
+use Magento\Framework\Api\ExtensibleDataInterface;
+
+/**
+ * Codesample data interface.
+ */
+interface CodesampleInterface extends ExtensibleDataInterface
 {
-
-    const ENTITY_ID = 'entity_id';
-    const PRODUCT_IDS = 'product_ids';
-    const ADDITIONAL_TEXT = 'additional_text';
+    public const ENTITY_ID = 'entity_id';
+    public const PRODUCT_IDS = 'product_ids';
+    public const ADDITIONAL_TEXT = 'additional_text';
 
     /**
-     * Get entity_id
-     * @return string|null
+     * Get entity ID.
+     *
+     * @return int|null
      */
-    public function getEntityId();
+    public function getEntityId(): ?int;
 
     /**
-     * Set entity_id
-     * @param string $entiryId
+     * Set entity ID.
+     *
+     * @param int $entityId
      * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
      */
-    public function setEntityId($entiryId);
+    public function setEntityId(int $entityId): CodesampleInterface;
+
     /**
-     * Retrieve existing extension attributes object or create a new one.
+     * Get extension attributes.
+     *
      * @return \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface|null
      */
-    public function getExtensionAttributes();
+    public function getExtensionAttributes(): ?CodesampleExtensionInterface;
 
     /**
-     * Set an extension attributes object.
+     * Set extension attributes.
+     *
      * @param \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface $extensionAttributes
-     * @return $this
+     * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
      */
     public function setExtensionAttributes(
-        \Magelearn\CodeSample\Api\Data\CodesampleExtensionInterface $extensionAttributes
-    );
+        CodesampleExtensionInterface $extensionAttributes
+    ): CodesampleInterface;
 
     /**
-     * Get product_ids
+     * Get product IDs.
+     *
      * @return string|null
      */
-    public function getProductIds();
+    public function getProductIds(): ?string;
 
     /**
-     * Set product_ids
-     * @param string $productIds
+     * Set product IDs.
+     *
+     * @param string|null $productIds
      * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
      */
-    public function setProductIds($productIds);
+    public function setProductIds(?string $productIds): CodesampleInterface;
 
     /**
-     * Get additional_text
+     * Get additional text.
+     *
      * @return string|null
      */
-    public function getAdditionalText();
+    public function getAdditionalText(): ?string;
 
     /**
-     * Set additional_text
-     * @param string $additionalText
+     * Set additional text.
+     *
+     * @param string|null $additionalText
      * @return \Magelearn\CodeSample\Api\Data\CodesampleInterface
      */
-    public function setAdditionalText($additionalText);
+    public function setAdditionalText(?string $additionalText): CodesampleInterface;
 }
-

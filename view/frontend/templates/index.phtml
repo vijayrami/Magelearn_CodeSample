@@ -1,22 +1,22 @@
-<?php $jsonProductData = $block->getProductCollectionJsonData(); ?>
-<?php $notice = $block->getNotice() ?>
-<div id="knockout-template" data-bind="scope:'challenge'">
-    <!-- ko template: getTemplate() --><!-- /ko -->
-    <script type="text/x-magento-init">
-       {
-           "#knockout-template": {
-               "Magento_Ui/js/core/app": {
-                   "components": {
-                       "challenge": {
-                            "component": "Magelearn_CodeSample/js/view/data",
-                            "items": <?php echo $jsonProductData ?>,
-                            "notice": <?php echo $notice ?>
-                        }
-                   }
-               }
-           }
-       }
-   </script>
+<?php
+/**
+ * Copyright © All rights reserved.
+ * See COPYING.txt for license details.
+ */
 
-   
+declare(strict_types=1);
+
+/** @var \Magelearn\CodeSample\Block\Index $block */
+?>
+
+<div id="knockout-template" data-bind="scope: 'challenge'">
+    <!-- ko template: getTemplate() --><!-- /ko -->
 </div>
+
+<script type="text/x-magento-init">
+{
+    "#knockout-template": {
+        "Magento_Ui/js/core/app": <?= /* @noEscape */ $block->getJsLayout() ?>
+    }
+}
+</script>
