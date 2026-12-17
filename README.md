@@ -14,9 +14,10 @@ Display selection form of customers/products in the ui_component of admin grid a
 - Custom module styles (.less file) integration
 - Product selection options in ui_component edit form.
 
-[![My-Grid-List.png](https://i.postimg.cc/zDWMxJk3/My-Grid-List.png)](https://postimg.cc/fkzBLQph)
+![My Grid List](assets/My_Grid_List.png)
 
-[![Edit-Codesample.png](https://i.postimg.cc/28QsSzqg/Edit-Codesample.png)](https://postimg.cc/hfGyCR10)
+![Admin First](assets/admin_1.png)
+![Admin Second](assets/admin_2.png)
 
 ## Referances:
 
